@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders - FinStock{% endblock %}
+{% block page_title %}Customer Orders{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-receipt"></i> Incoming Orders</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Order ID</th><th>Customer</th><th>Address</th>
+                    <th>Items</th><th>Total Amount</th><th>Payment</th><th>Date</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for o in orders %}
+                <tr>
+                    <td>#{{ o['id'] }}</td>
+                    <td><strong>{{ o['customer_name'] }}</strong></td>
+                    <td style="max-width: 200px;">{{ o['address'] }}</td>
+                    <td>{{ o['items'] }}</td>
+                    <td><strong style="color: #10b981;">$ {{ "{:,.2f}".format(o['total_amount']) }}</strong></td>
+                    <td><span class="badge badge-info">{{ o['payment_method'] }}</span></td>
+                    <td>{{ o['date'] }}</td>
+                    <td>
+                        <a href="{{ url_for('delete_order', id=o['id']) }}" onclick="return confirm('Delete this order?')" class="btn-icon btn-delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="empty">No orders yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

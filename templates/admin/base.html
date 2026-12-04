@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Finance & Stock{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-chart-line"></i>
+            <h2>FinStock</h2>
+        </div>
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{{ url_for('products') }}" class="nav-link">
+                <i class="fa-solid fa-box"></i> Products
+            </a>
+            <a href="{{ url_for('orders') }}" class="nav-link">
+                <i class="fa-solid fa-receipt"></i> Orders
+            </a>
+            <a href="{{ url_for('transactions') }}" class="nav-link">
+                <i class="fa-solid fa-money-bill-transfer"></i> Transactions
+            </a>
+            
+            <a href="{{ url_for('logout') }}" class="nav-link" style="margin-top: 50px; color: #fca5a5; border-top: 1px solid rgba(255,255,255,0.1); border-radius: 0; padding-top: 20px;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <header class="topbar">
+            <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+            <div class="user-info">
+                <i class="fa-solid fa-user-circle"></i>
+                <span>Admin</span>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        const links = document.querySelectorAll('.nav-link');
+        links.forEach(link => {
+            if (link.href === window.location.href) link.classList.add('active');
+        });
+    </script>
+    {% block script %}{% endblock %}
+</body>
+</html>

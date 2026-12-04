@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - FinStock Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); min-height: 100vh; display: flex; flex-direction: column; color: #fff; }
+        nav { padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;}
+        .logo i { color: #a78bfa; }
+        .btn-back { background: rgba(255,255,255,0.1); color: #fff; padding: 10px 20px; border-radius: 50px; text-decoration: none; transition: 0.3s; }
+        .btn-back:hover { background: #6366f1; }
+
+        .checkout-container { max-width: 800px; margin: 40px auto; width: 100%; background: rgba(255,255,255,0.05); border-radius: 20px; padding: 40px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        .checkout-title { font-size: 28px; margin-bottom: 30px; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 15px; text-align: center;}
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #cbd5e1; }
+        .form-group input, .form-group textarea { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: 0.3s; font-family: 'Poppins', sans-serif;}
+        .form-group input:focus, .form-group textarea:focus { border-color: #8b5cf6; box-shadow: 0 0 10px rgba(139,92,246,0.3); }
+
+        .payment-options { display: flex; gap: 15px; margin-bottom: 20px; }
+        .payment-card { flex: 1; position: relative; }
+        .payment-card input[type="radio"] { position: absolute; opacity: 0; }
+        .payment-card label { display: block; padding: 20px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.1); text-align: center; cursor: pointer; transition: 0.3s; background: rgba(0,0,0,0.2); }
+        .payment-card label i { font-size: 24px; margin-bottom: 10px; display: block; color: #cbd5e1; }
+        .payment-card input[type="radio"]:checked + label { border-color: #8b5cf6; background: rgba(139,92,246,0.2); color: #a78bfa; }
+        .payment-card input[type="radio"]:checked + label i { color: #a78bfa; }
+
+        .order-summary { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; color: #cbd5e1; font-size: 14px; }
+        .summary-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; margin-top: 15px; color: #a78bfa; }
+
+        .btn-pay { width: 100%; padding: 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-pay:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('landing') }}" class="logo"><i class="fa-solid fa-chart-line"></i> FinStock Store</a>
+        <a href="{{ url_for('view_cart') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Cart</a>
+    </nav>
+    
+    <div class="checkout-container">
+        <h2 class="checkout-title">Checkout Details</h2>
+        
+        <form action="{{ url_for('checkout') }}" method="POST">
+            <div class="form-group">
+                <label>Full Name (Nama Lengkap)</label>
+                <input type="text" name="customer_name" placeholder="Enter your full name" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Shipping Address (Alamat Pengiriman)</label>
+                <textarea name="address" rows="3" placeholder="Street, City, Postal Code..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method (Metode Pembayaran)</label>
+                <div class="payment-options">
+                    <div class="payment-card">
+                        <input type="radio" id="transfer" name="payment_method" value="Transfer Bank" checked>
+                        <label for="transfer"><i class="fa-solid fa-building-columns"></i> Transfer Bank</label>
+                    </div>
+                    <div class="payment-card">
+                        <input type="radio" id="qris" name="payment_method" value="QRIS">
+                        <label for="qris"><i class="fa-solid fa-qrcode"></i> QRIS</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h3 style="margin-bottom: 15px; font-size: 16px;">Order Summary</h3>
+                {% for item in cart %}
+                <div class="summary-item">
+                    <span>{{ item['quantity'] }}x {{ item['name'] }}</span>
+                    <span>$ {{ "{:,.2f}".format(item['price'] * item['quantity']) }}</span>
+                </div>
+                {% endfor %}
+                <div class="summary-total">
+                    <span>Total to Pay</span>
+                    <span>$ {{ "{:,.2f}".format(total_price) }}</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pay"><i class="fa-solid fa-check-circle"></i> Confirm Order</button>
+        </form>
+    </div>
+</body>
+</html>

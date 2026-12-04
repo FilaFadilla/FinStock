@@ -1,0 +1,142 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard - FinStock{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card gradient-1">
+        <div class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div class="stat-info">
+            <p>Total Products</p>
+            <h3>{{ total_products }}</h3>
+        </div>
+    </div>
+    <div class="stat-card gradient-2">
+        <div class="stat-icon"><i class="fa-solid fa-warehouse"></i></div>
+        <div class="stat-info">
+            <p>Stock Value</p>
+            <h3>$ {{ "{:,.2f}".format(stock_value) }}</h3>
+        </div>
+    </div>
+    <div class="stat-card gradient-3">
+        <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        <div class="stat-info">
+            <p>Total Income</p>
+            <h3>$ {{ "{:,.2f}".format(total_income) }}</h3>
+        </div>
+    </div>
+    <div class="stat-card gradient-4">
+        <div class="stat-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+        <div class="stat-info">
+            <p>Total Expense</p>
+            <h3>$ {{ "{:,.2f}".format(total_expense) }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="balance-card">
+    <div>
+        <p>Current Balance</p>
+        <h2>$ {{ "{:,.2f}".format(balance) }}</h2>
+    </div>
+    <i class="fa-solid fa-wallet"></i>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-exclamation-triangle"></i> Low Stock Alert</h3>
+        </div>
+        {% if low_stock %}
+            <table class="table">
+                <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+                <tbody>
+                {% for p in low_stock %}
+                    <tr>
+                        <td>{{ p['name'] }}</td>
+                        <td><span class="badge badge-danger">{{ p['stock'] }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">All stocks are at safe levels ✨</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Transactions</h3>
+        </div>
+        {% if recent_transactions %}
+            <table class="table">
+                <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for t in recent_transactions %}
+                    <tr>
+                        <td>{{ t['description'] }}</td>
+                        <td>
+                            {% if t['type'] == 'income' %}
+                                <span class="text-success">+ ${{ "{:,.2f}".format(t['amount']) }}</span>
+                            {% else %}
+                                <span class="text-danger">- ${{ "{:,.2f}".format(t['amount']) }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">No transactions yet</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-chart-pie"></i> Stock Value by Category</h3>
+    </div>
+    
+    <!-- PERBAIKAN: Cek apakah data grafik kosong atau tidak -->
+    {% if category_data and stock_value > 0 %}
+        <div style="position: relative; height: 350px; width: 100%; max-width: 500px; margin: 0 auto;">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    {% else %}
+        <div style="height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8;">
+            <i class="fa-solid fa-chart-pie" style="font-size: 40px; margin-bottom: 15px; opacity: 0.5;"></i>
+            <p>No stock value data available.</p>
+            <p style="font-size: 12px; margin-top: 5px;">(Add products with stock > 0 to see the chart)</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block script %}
+{% if category_data and stock_value > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = {{ category_data | map(attribute='category') | list | tojson }};
+    const values = {{ category_data | map(attribute='total') | list | tojson }};
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#06b6d4','#f43f5e'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } },
+            cutout: '60%'
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

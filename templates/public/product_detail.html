@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product['name'] }} - FinStock Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); min-height: 100vh; display: flex; flex-direction: column; color: #fff; }
+        nav { padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); }
+        .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;}
+        .logo i { color: #a78bfa; }
+        
+        .cart-icon { position: relative; color: #fff; text-decoration: none; font-size: 24px; transition: 0.3s; }
+        .cart-icon:hover { color: #a78bfa; }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background: #ef4444; color: white; font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+
+        .detail-container { max-width: 1000px; margin: 50px auto; width: 90%; display: flex; gap: 40px; background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        
+        .image-section { flex: 1; display: flex; justify-content: center; align-items: center; }
+        
+        /* CSS UNTUK GAMBAR YANG BISA DIKLIK */
+        .image-section img { 
+            width: 100%; 
+            max-width: 400px; 
+            border-radius: 15px; 
+            object-fit: contain; 
+            background: rgba(0,0,0,0.3); 
+            padding: 20px; 
+            cursor: zoom-in; /* Kursor berubah menjadi kaca pembesar */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        /* Efek Hover */
+        .image-section img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(139,92,246,0.3);
+        }
+        
+        .info-section { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .category { display: inline-block; background: #6366f1; padding: 5px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 15px; align-self: flex-start;}
+        .title { font-size: 36px; font-weight: 700; margin-bottom: 10px; line-height: 1.2; }
+        .price { font-size: 32px; font-weight: 700; color: #a78bfa; margin-bottom: 20px; }
+        .stock { font-size: 14px; color: #cbd5e1; margin-bottom: 20px; }
+        .description { font-size: 15px; line-height: 1.8; color: #e2e8f0; margin-bottom: 30px; }
+        
+        .buy-form { display: flex; gap: 15px; align-items: center; }
+        .buy-input { width: 80px; padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; text-align: center; outline: none; font-size: 16px; }
+        .buy-btn { flex: 1; padding: 15px; border: none; border-radius: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .buy-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4); }
+        .buy-btn:disabled { background: #475569; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        .back-btn { display: inline-block; margin-top: 20px; color: #cbd5e1; text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .back-btn:hover { color: #fff; }
+
+        /* CSS UNTUK MODAL ZOOM (LIGHTBOX) */
+        .modal {
+            display: none; /* Sembunyikan secara default */
+            position: fixed;
+            z-index: 1000;
+            padding-top: 50px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.85); /* Latar belakang gelap */
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 85vh; /* Agar tidak melebihi layar */
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: zoomIn 0.3s ease;
+        }
+
+        /* Tombol Close (X) */
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .close-modal:hover { color: #ef4444; }
+
+        /* Animasi Zoom */
+        @keyframes zoomIn {
+            from {transform: scale(0.8); opacity: 0;}
+            to {transform: scale(1); opacity: 1;}
+        }
+
+        @media (max-width: 768px) {
+            .detail-container { flex-direction: column; padding: 20px; }
+            .title { font-size: 28px; }
+            .close-modal { top: 10px; right: 20px; font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('landing') }}" class="logo"><i class="fa-solid fa-chart-line"></i> FinStock Store</a>
+        <a href="{{ url_for('view_cart') }}" class="cart-icon">
+            <i class="fa-solid fa-cart-shopping"></i>
+            {% if cart_count > 0 %}
+            <span class="cart-badge">{{ cart_count }}</span>
+            {% endif %}
+        </a>
+    </nav>
+    
+    <div class="detail-container">
+        <div class="image-section">
+            {% if product['image'] %}
+                <!-- Tambahkan id="productImage" dan onclick="openModal()" -->
+                <img id="productImage" src="{{ url_for('static', filename='uploads/' + product['image']) }}" alt="{{ product['name'] }}" onclick="openModal()">
+            {% else %}
+                <div style="width: 100%; height: 300px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 15px;">
+                    <i class="fa-solid fa-image" style="font-size: 60px; color: rgba(255,255,255,0.1);"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="info-section">
+            <span class="category">{{ product['category'] }}</span>
+            <h1 class="title">{{ product['name'] }}</h1>
+            <p class="price">$ {{ "{:,.2f}".format(product['price']) }}</p>
+            <p class="stock"><i class="fa-solid fa-box"></i> In Stock: <strong>{{ product['stock'] }}</strong></p>
+            
+            <p class="description">
+                {{ product['description'] if product['description'] else 'No description available for this product.' }}
+            </p>
+            
+            <form action="{{ url_for('add_to_cart', id=product['id']) }}" method="POST" class="buy-form">
+                <input type="number" name="quantity" class="buy-input" value="1" min="1" max="{{ product['stock'] }}" {% if product['stock'] == 0 %}disabled{% endif %}>
+                <button type="submit" class="buy-btn" {% if product['stock'] == 0 %}disabled{% endif %}>
+                    <i class="fa-solid fa-cart-plus"></i> {% if product['stock'] > 0 %}Add to Cart{% else %}Sold Out{% endif %}
+                </button>
+            </form>
+
+            <a href="{{ url_for('landing') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+        </div>
+    </div>
+
+    <!-- MODAL UNTUK ZOOM GAMBAR -->
+    <div id="imageModal" class="modal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="zoomedImage">
+    </div>
+
+    <!-- JAVASCRIPT UNTUK MODAL -->
+    <script>
+        function openModal() {
+            var modal = document.getElementById("imageModal");
+            var modalImg = document.getElementById("zoomedImage");
+            var img = document.getElementById("productImage");
+            
+            modal.style.display = "block";
+            modalImg.src = img.src;
+        }
+
+        function closeModal() {
+            document.getElementById("imageModal").style.display = "none";
+        }
+
+        // Tutup modal jika area gelap di luar gambar diklik
+        document.getElementById("imageModal").addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Tutup modal jika tombol 'Escape' ditekan
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

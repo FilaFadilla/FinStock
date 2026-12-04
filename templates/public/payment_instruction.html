@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Instructions - FinStock Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; color: #fff; padding: 20px; }
+        
+        .instruction-card { background: rgba(255,255,255,0.05); border-radius: 20px; padding: 40px; width: 100%; max-width: 500px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); text-align: center; }
+        .success-icon { font-size: 60px; color: #10b981; margin-bottom: 20px; }
+        .instruction-card h2 { margin-bottom: 10px; }
+        .instruction-card p { color: #cbd5e1; font-size: 14px; margin-bottom: 30px; }
+        
+        .amount-box { background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px dashed rgba(255,255,255,0.2); }
+        .amount-box span { display: block; color: #cbd5e1; font-size: 14px; margin-bottom: 5px; }
+        .amount-box h3 { font-size: 32px; color: #a78bfa; }
+
+        .warning-box { background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; color: #fcd34d; padding: 15px; border-radius: 10px; font-size: 13px; margin-bottom: 25px; text-align: left; display: flex; gap: 10px; align-items: flex-start; }
+        .warning-box i { font-size: 18px; margin-top: 2px; }
+
+        .method-details { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; margin-bottom: 30px; text-align: left; }
+        .method-details h4 { margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; color: #8b5cf6; }
+        
+        .qris-img { width: 100%; max-width: 300px; border-radius: 10px; margin: 0 auto; display: block; border: 4px solid #fff; }
+        
+        .btn-wa { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px; border-radius: 10px; background: #25D366; color: white; text-decoration: none; font-weight: 600; margin-top: 20px; transition: 0.3s; }
+        .btn-wa:hover { background: #128C7E; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3); }
+        .btn-home { display: block; margin-top: 20px; color: #cbd5e1; text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .btn-home:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="instruction-card">
+        <i class="fa-solid fa-circle-check success-icon"></i>
+        <h2>Order Successful!</h2>
+        <p>Thank you, <strong>{{ name }}</strong>. Your order has been placed.</p>
+
+        <div class="amount-box">
+            <span>Total Amount to Pay</span>
+            <h3>$ {{ "{:,.2f}".format(total) }}</h3>
+        </div>
+
+        <div class="warning-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>Important:</strong> Please transfer the <strong>exact amount</strong> shown above. Orders will only be processed after our admin verifies the payment.
+            </div>
+        </div>
+
+        <div class="method-details">
+            {% if method == 'Transfer Bank' %}
+                <h4>Bank Transfer Instructions</h4>
+                <p style="margin-bottom: 10px;">Please transfer to:</p>
+                <p style="font-size: 20px; font-weight: 700; letter-spacing: 1px; color: #fff; margin-bottom: 5px;">BCA: 123-456-7890</p>
+                <p style="color: #cbd5e1;">Account Name: PT FinStock Indonesia</p>
+            {% elif method == 'QRIS' %}
+                <h4>QRIS Payment Instructions</h4>
+                <p style="margin-bottom: 15px;">Scan the QR code below using your e-wallet (GoPay, OVO, Dana, LinkAja, etc) and enter the exact amount:</p>
+                <!-- Pastikan gambar qris.png ada di folder static/img/ -->
+                <img src="{{ url_for('static', filename='img/qris.png') }}" alt="QRIS Code" class="qris-img">
+            {% endif %}
+        </div>
+
+        <a href="https://wa.me/6281234567890?text=Halo%20Admin,%20saya%20sudah%20melakukan%20pembayaran%20sebesar%20$%20{{ total }}%20untuk%20pesanan%20atas%20nama%20{{ name }}.%20Berikut%20saya%20lampirkan%20bukti%20transfernya." target="_blank" class="btn-wa">
+            <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Confirm Payment via WhatsApp
+        </a>
+
+        <a href="{{ url_for('landing') }}" class="btn-home"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+    </div>
+</body>
+</html>

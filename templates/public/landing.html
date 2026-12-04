@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FinStock - Online Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); min-height: 100vh; display: flex; flex-direction: column; color: #fff; }
+        nav { padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .logo i { color: #a78bfa; }
+        
+        .cart-icon { position: relative; color: #fff; text-decoration: none; font-size: 24px; transition: 0.3s; }
+        .cart-icon:hover { color: #a78bfa; }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background: #ef4444; color: white; font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+
+        .hero { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+        .hero h1 { font-size: 46px; font-weight: 700; margin-bottom: 20px; line-height: 1.2; text-align: center; }
+        .hero h1 span { background: linear-gradient(90deg, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .product-section { margin-top: 40px; width: 100%; max-width: 1000px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; justify-content: center; }
+        
+        .product-card { background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between; max-width: 350px; width: 100%; margin: 0 auto;}
+        .product-card:hover { transform: translateY(-5px); border-color: #8b5cf6; box-shadow: 0 10px 25px rgba(139,92,246,0.2); }
+        
+        .product-image-container { width: 100%; height: 200px; background: rgba(0,0,0,0.3); border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .product-image { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+
+        .product-header { text-align: center; margin-bottom: 15px; }
+        .product-category { font-size: 12px; background: #6366f1; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; font-weight: 600; }
+        .product-name { color: #fff; font-size: 20px; font-weight: 600; }
+        .product-price { color: #a78bfa; font-weight: 700; font-size: 24px; margin-top: 5px; text-align: center;}
+        .product-stock { color: #cbd5e1; font-size: 14px; margin-top: 10px; text-align: center;}
+        
+        .buy-form { display: flex; gap: 10px; margin-top: 20px; }
+        .buy-input { width: 70px; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; text-align: center; outline: none; }
+        .buy-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4); }
+        .buy-btn:disabled { background: #475569; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .alert-container { width: 100%; max-width: 1000px; margin-bottom: 20px; }
+        .alert { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 15px; border-radius: 10px; border: 1px solid #10b981; text-align: center; }
+        .alert-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: #ef4444; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo"><i class="fa-solid fa-chart-line"></i> FinStock Store</div>
+        <a href="{{ url_for('view_cart') }}" class="cart-icon">
+            <i class="fa-solid fa-cart-shopping"></i>
+            {% if cart_count > 0 %}
+            <span class="cart-badge">{{ cart_count }}</span>
+            {% endif %}
+        </a>
+    </nav>
+    
+    <div class="hero">
+        <h1>Welcome to Our <span>Store</span></h1>
+        
+        <div class="alert-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {% if category == 'danger' %}alert-danger{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="product-section">
+            <div class="product-grid">
+                {% for p in products %}
+                <div class="product-card">
+                    
+                    <a href="{{ url_for('product_detail', id=p['id']) }}" style="text-decoration: none; color: inherit;">
+                        <div class="product-image-container">
+                            {% if p['image'] %}
+                                <img src="{{ url_for('static', filename='uploads/' + p['image']) }}" alt="{{ p['name'] }}" class="product-image">
+                            {% else %}
+                                <i class="fa-solid fa-image" style="font-size: 40px; color: rgba(255,255,255,0.1);"></i>
+                            {% endif %}
+                        </div>
+
+                        <div class="product-header">
+                            <span class="product-category">{{ p['category'] }}</span>
+                            <h3 class="product-name">{{ p['name'] }}</h3>
+                        </div>
+                    </a>
+
+                    <div>
+                        <p class="product-price">$ {{ "{:,.2f}".format(p['price']) }}</p>
+                        <p class="product-stock">In Stock: {{ p['stock'] }}</p>
+                    </div>
+                    
+                    <form action="{{ url_for('add_to_cart', id=p['id']) }}" method="POST" class="buy-form">
+                        <input type="number" name="quantity" class="buy-input" value="1" min="1" max="{{ p['stock'] }}" {% if p['stock'] == 0 %}disabled{% endif %}>
+                        <button type="submit" class="buy-btn" {% if p['stock'] == 0 %}disabled{% endif %}>
+                            <i class="fa-solid fa-cart-plus"></i> {% if p['stock'] > 0 %}Add to Cart{% else %}Sold Out{% endif %}
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <p style="color: #cbd5e1; text-align: center; grid-column: 1 / -1;">No products available right now.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

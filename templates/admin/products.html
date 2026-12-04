@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+{% block title %}Products - FinStock{% endblock %}
+{% block page_title %}Products Inventory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-plus"></i> Add New Product</h3>
+    </div>
+    <form method="POST" action="{{ url_for('add_product') }}" class="form-grid" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Product Image</label>
+            <input type="file" name="image" accept="image/*" style="padding: 10px;">
+        </div>
+        <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" name="name" placeholder="e.g. Wireless Mouse" required>
+        </div>
+        <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Stationery">Stationery</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Food & Beverage">Food & Beverage</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Price (USD)</label>
+            <input type="number" name="price" step="0.01" min="0" placeholder="0.00" required>
+        </div>
+        <div class="form-group">
+            <label>Stock Quantity</label>
+            <input type="number" name="stock" min="0" placeholder="0" required>
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Description (Optional)</label>
+            <textarea name="description" rows="3" placeholder="Enter product description..." style="padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: inherit; background: #f8fafc;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Product</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-list"></i> Product List</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Image</th><th>Name</th><th>Category</th>
+                    <th>Price</th><th>Stock</th><th>Total Value</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>
+                        {% if p['image'] %}
+                            <img src="{{ url_for('static', filename='uploads/' + p['image']) }}" alt="product" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                            <span style="font-size: 12px; color: #94a3b8;">No Img</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ p['name'] }}</strong></td>
+                    <td><span class="badge badge-info">{{ p['category'] }}</span></td>
+                    <td>$ {{ "{:,.2f}".format(p['price']) }}</td>
+                    <td>
+                        {% if p['stock'] <= 5 %}
+                            <span class="badge badge-danger">{{ p['stock'] }}</span>
+                        {% else %}
+                            <span class="badge badge-success">{{ p['stock'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>$ {{ "{:,.2f}".format(p['price'] * p['stock']) }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_product', id=p['id']) }}" class="btn-icon btn-edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <a href="{{ url_for('delete_product', id=p['id']) }}"
+                           onclick="return confirm('Delete this product?')" class="btn-icon btn-delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="empty">No products yet. Add your first product!</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
